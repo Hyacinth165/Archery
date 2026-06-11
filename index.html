@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="射箭训练">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#f4f2ed">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <title>射箭训练</title>
+  <style>
+    :root{--bg:#f4f2ed;--surface:#fffdfa;--soft:#edf4ef;--ink:#202520;--muted:#68736b;--line:#d7ded7;--green:#2f7b57;--blue:#2f6e9f;--red:#b84b40;--shadow:0 14px 30px rgba(34,41,35,.10);color-scheme:light;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}button,input,select,textarea{font:inherit}button{min-height:38px;border:1px solid var(--line);border-radius:7px;padding:0 12px;background:var(--surface);color:var(--ink);font-weight:800;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}button:active:not(:disabled){transform:translateY(1px)}button.primary{background:var(--green);border-color:var(--green);color:white}button.danger{color:var(--red);border-color:rgba(184,75,64,.35)}button.ghost{background:transparent}input,select,textarea{width:100%;min-height:40px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink);padding:9px 10px;outline:none}textarea{min-height:66px;resize:vertical}label{display:grid;gap:6px;color:var(--muted);font-size:12px;font-weight:800}
+    .topbar{position:sticky;top:0;z-index:5;background:rgba(244,242,237,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(16px);padding:max(10px,env(safe-area-inset-top)) 16px 10px}.topbar-inner{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}h1{margin:0;font-size:22px;line-height:1.1;letter-spacing:0}.subline{margin-top:4px;color:var(--muted);font-size:12px;font-weight:700}.tabs{display:flex;gap:6px;padding:4px;border:1px solid var(--line);border-radius:8px;background:#e8ede7}.tab{border:0;min-height:34px;border-radius:6px;background:transparent;color:var(--muted);padding:0 12px}.tab.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+    main{width:100%;max-width:1180px;margin:0 auto;padding:16px}.view{display:none}.view.active{display:grid;gap:14px}.screen-content{display:none;gap:14px}.grid{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(330px,.96fr);gap:14px;align-items:start}.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:14px}.panel-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.panel-title h2{margin:0;font-size:16px;letter-spacing:0}.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.wide{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.meta{color:var(--muted);font-size:12px;font-weight:700;line-height:1.45}.hint{border:1px dashed #b9c2ba;border-radius:8px;padding:10px;color:var(--muted);background:rgba(255,255,255,.45);font-size:13px;font-weight:700}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.stat{min-height:70px;border:1px solid var(--line);border-radius:7px;padding:10px;background:var(--soft)}.stat b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}.stat span{display:block;margin-top:5px;color:var(--muted);font-size:12px;font-weight:800}
+    .score-pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.score{min-height:48px;font-size:18px;font-variant-numeric:tabular-nums}.gold{background:#f4d45e;border-color:#d1aa25}.red{background:#ee8074;border-color:#c65a50;color:#32100c}.blue{background:#83b7db;border-color:#4d89b4;color:#08283a}.black{background:#383d3b;border-color:#222725;color:white}.white{background:#fff;border-color:#bac4bd}.current-end{display:grid;grid-template-columns:repeat(var(--slots),minmax(34px,1fr));gap:7px}.arrow-slot{height:42px;display:grid;place-items:center;border:1px dashed #b8c2ba;border-radius:7px;background:rgba(255,255,255,.58);color:var(--muted);font-weight:900;font-variant-numeric:tabular-nums}.arrow-slot.filled{border-style:solid;background:white;color:var(--ink)}
+    canvas{width:100%;display:block;border:1px solid var(--line);border-radius:8px;background:#f8faf7;touch-action:none}.target-canvas{aspect-ratio:1/1}.histogram{height:240px}.trend-canvas{height:330px}.analysis-tools{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.segmented-control{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:7px;background:#e8ede7}.segmented-control button{min-height:30px;border:0;border-radius:5px;background:transparent;padding:0 9px;color:var(--muted);font-size:12px}.segmented-control button.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}.component-library{display:grid;gap:12px}.component-block{display:grid;gap:10px;border:1px solid var(--line);border-radius:8px;background:#fbfcfa;padding:12px}.component-block .form-grid{grid-template-columns:repeat(var(--component-cols,3),minmax(0,1fr))}.component-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.component-head h3{margin:0;font-size:15px}.part-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}.part-card{border:1px solid var(--line);border-radius:7px;background:white;padding:10px;display:grid;gap:8px}.analysis-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.analysis-card{border:1px solid var(--line);border-radius:7px;background:#fbfcfa;padding:9px}.analysis-card b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.analysis-card span{color:var(--muted);font-size:12.5px;font-weight:800}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:7px;background:white}table{width:100%;border-collapse:collapse;min-width:700px;font-size:13px}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{background:#f8faf7;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:0}tr:last-child td{border-bottom:0}.card-list{display:grid;gap:10px}.card{display:grid;gap:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:12px}.card-head{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start}.card-name{font-weight:900;line-height:1.2}.mini-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.mini{border:1px solid var(--line);border-radius:7px;background:#fbfcfa;padding:8px}.mini b{display:block;font-size:17px;font-variant-numeric:tabular-nums}.mini span{color:var(--muted);font-size:11px;font-weight:800}.empty{border:1px dashed #bac3bc;border-radius:8px;padding:24px;text-align:center;color:var(--muted);background:rgba(255,255,255,.45);font-weight:800}.file-input{display:none}.toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%) translateY(18px);z-index:9;opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease;border-radius:8px;background:#202720;color:white;padding:10px 14px;box-shadow:var(--shadow);font-weight:800}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    @media(max-width:980px){.component-block .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:820px){.topbar-inner,.grid,.form-grid,.component-block .form-grid,.stats,.analysis-grid,.mini-stats{grid-template-columns:1fr}.tabs{width:100%;overflow:auto}.tab{flex:1;white-space:nowrap}main{padding:12px}.score-pad{grid-template-columns:repeat(3,minmax(0,1fr))}.current-end{grid-template-columns:repeat(3,minmax(44px,1fr))}.card-head{grid-template-columns:1fr}.actions button{flex:1 1 112px}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div><h1>射箭训练</h1><div class="subline" id="storageStatus">本机保存</div></div>
+      <nav class="tabs" aria-label="视图">
+        <button class="tab active" data-view="setupView" type="button">记分</button>
+        <button class="tab" data-view="gearView" type="button">器材</button>
+        <button class="tab" data-view="historyView" type="button">历史</button>
+        <button class="tab" data-view="dataView" type="button">恢复</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="view active" id="setupView">
+      <div class="grid">
+        <section class="panel">
+          <div class="panel-title"><h2>新建训练</h2><span class="meta">先选器材，再开始记分</span></div>
+          <form class="form-grid" id="setupForm">
+            <label>训练名称<input id="sessionName" maxlength="48" placeholder="室内练习"></label>
+            <label>日期<input id="sessionDate" type="date"></label>
+            <label>记录模式<select id="scoringMode"><option value="score">只记分</option><option value="plot">记落点</option></select></label>
+            <label>器材<select id="gearSelect"></select></label>
+            <label>距离<select id="distance"><option>18m</option><option>30m</option><option>50m</option><option>70m</option><option>其他</option></select></label>
+            <label>每组箭数<select id="arrowsPerEnd"></select></label>
+            <label>靶纸尺寸<select id="targetFace"><option>40cm</option><option>60cm</option><option>80cm</option><option>122cm</option><option>其他</option></select></label>
+            <label>靶纸类型<select id="targetStyle"><option value="full">全靶</option><option value="half">半靶</option></select></label>
+            <label>目标组数<input id="plannedEnds" type="number" min="1" max="72" value="6"></label>
+            <label class="wide">备注<textarea id="notes" maxlength="280" placeholder="天气、训练目的、动作重点"></textarea></label>
+            <div class="actions wide"><button class="primary" type="button" id="startTrainingButton">开始训练</button><button type="button" id="resumeDraftButton">继续未保存训练</button></div>
+          </form>
+        </section>
+        <section class="panel">
+          <div class="panel-title"><h2>当前器材</h2><button type="button" id="goGearButton">管理器材</button></div>
+          <div id="selectedGearSummary" class="hint">还没有器材。先到器材栏新建一套。</div>
+        </section>
+      </div>
+    </section>
+
+    <section class="view" id="scoreView">
+      <div id="scoreEmpty" class="empty">还没有开始训练。先在“新建”里创建一次训练。</div>
+      <div id="scoreContent" class="screen-content">
+        <div class="grid">
+          <section class="panel">
+            <div class="panel-title"><h2 id="scoreTitle">记分</h2><span class="meta" id="scoreMeta"></span></div>
+            <div class="stats">
+              <div class="stat"><b id="totalScore">0</b><span>总分</span></div>
+              <div class="stat"><b id="arrowCount">0</b><span>箭数</span></div>
+              <div class="stat"><b id="averageScore">0.0</b><span>均分</span></div>
+              <div class="stat"><b id="xCount">0</b><span>X</span></div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-title"><h2>本组</h2><span class="meta" id="endStatus"></span></div>
+            <div class="current-end" id="currentEnd"></div>
+            <div class="actions" style="margin-top:10px">
+              <button type="button" id="undoArrowButton">撤销一箭</button>
+              <button type="button" id="clearEndButton">清空本组</button>
+              <button type="button" id="nextEndButton">下一组</button>
+              <button class="danger" type="button" id="discardDraftButton">放弃训练</button>
+              <button class="primary" type="button" id="saveTrainingButton">保存训练</button>
+            </div>
+          </section>
+        </div>
+        <div class="grid">
+          <section class="panel" id="scoreInputPanel">
+            <div class="panel-title"><h2>输入分值</h2><span class="meta">X 按 10 分计</span></div>
+            <div class="score-pad" id="scorePad"></div>
+          </section>
+          <section class="panel" id="plotInputPanel">
+            <div class="panel-title"><h2>本组靶纸</h2><span class="meta">当前组干净记录</span></div>
+            <canvas class="target-canvas" id="targetCanvas" width="900" height="900"></canvas>
+            <div class="hint" style="margin-top:10px">在靶纸上按下并拖动，松手后记录一支箭。打满本组后请点“下一组”。</div>
+          </section>
+          <section class="panel">
+            <div class="panel-title"><h2>本次分布</h2><span class="meta">横轴环数 · 纵轴箭数</span></div>
+            <canvas class="histogram" id="histogramCanvas" width="900" height="360"></canvas>
+          </section>
+        </div>
+        <section class="panel">
+          <div class="panel-title"><h2>分组明细</h2><span class="meta" id="endSummary">0 组</span></div>
+          <div class="table-wrap"><table><thead><tr><th>组</th><th>箭值</th><th>小计</th><th>累计</th><th>落点</th></tr></thead><tbody id="endsTable"></tbody></table></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="view" id="analysisView">
+      <div id="analysisEmpty" class="empty">保存一次训练后，这里会显示分析结果。</div>
+      <div id="analysisContent" class="screen-content">
+        <div class="grid">
+          <section class="panel">
+            <div class="panel-title">
+              <h2 id="analysisTitle">分析</h2>
+              <div class="analysis-tools">
+                <button type="button" id="backToHistoryButton">返回历史</button>
+                <span class="meta" id="analysisMeta"></span>
+                <div class="segmented-control" aria-label="落点显示">
+                  <button type="button" id="analysisMarkerNumber">编号</button>
+                  <button type="button" id="analysisMarkerCross">小 x</button>
+                </div>
+              </div>
+            </div>
+            <canvas class="target-canvas" id="analysisCanvas" width="900" height="900"></canvas>
+            <div class="hint" style="margin-top:10px">50% / 70% / 90% 椭圆分别用离所有落点中心最近的对应比例箭支计算最小覆盖椭圆，因此每层椭圆有独立中心。</div>
+          </section>
+          <section class="panel">
+            <div class="panel-title"><h2>统计结果</h2></div>
+            <div class="analysis-grid">
+              <div class="analysis-card"><b id="analysisTotal">0</b><span>总分</span></div>
+              <div class="analysis-card"><b id="analysisAverage">0.0</b><span>均分</span></div>
+              <div class="analysis-card"><b id="analysisOffset">--</b><span>整体偏移</span></div>
+              <div class="analysis-card"><b id="analysisVariance">--</b><span>方差</span></div>
+            </div>
+            <div id="ellipseDetails" class="card-list" style="margin-top:10px"></div>
+            <div class="hint" id="analysisHint" style="margin-top:10px"></div>
+          </section>
+        </div>
+        <section class="panel">
+          <div class="panel-title"><h2>分组状态变化</h2><span class="meta">绿色偏移 · 蓝色离散度</span></div>
+          <canvas class="trend-canvas" id="endTrendCanvas" width="900" height="360"></canvas>
+          <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>组</th><th>落点</th><th>均分</th><th>组中心偏移</th><th>方向</th><th>方差</th><th>离散度</th></tr></thead><tbody id="endTrendRows"></tbody></table></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="view" id="gearView">
+      <div class="grid">
+        <section class="panel">
+          <div class="panel-title"><h2 id="gearFormTitle">新建整弓配置</h2></div>
+          <form class="form-grid" id="gearForm">
+            <label>器材名称<input id="gearName" maxlength="48" placeholder="室内反曲 18m"></label>
+            <label>弓种<select id="gearBowType"><option>反曲弓</option><option>复合弓</option><option>传统弓</option><option>光弓</option></select></label>
+            <label>弓把<select id="gearConfigRiser"></select></label>
+            <label>弓片<select id="gearConfigLimbs"></select></label>
+            <label>箭<select id="gearConfigArrow"></select></label>
+            <label>瞄准器<select id="gearConfigSight"></select></label>
+            <label>弦<select id="gearConfigString"></select></label>
+            <label>侧垫<select id="gearConfigPlunger"></select></label>
+            <div class="actions wide"><button class="primary" type="submit" id="saveGearButton">保存配置</button><button type="button" id="cancelGearEditButton">取消编辑</button></div>
+          </form>
+        </section>
+        <section class="panel">
+          <div class="panel-title"><h2>我的整弓配置</h2></div>
+          <div class="card-list" id="gearList"></div>
+        </section>
+      </div>
+      <section class="panel">
+        <div class="panel-title"><h2>零件库</h2><span class="meta">每一行零件都可以单独保存和编辑</span></div>
+        <div class="component-library" id="componentLibrary"></div>
+      </section>
+    </section>
+
+    <section class="view" id="historyView">
+      <div class="panel">
+        <div class="panel-title"><h2>历史训练</h2><button id="sortButton" type="button">按日期</button></div>
+        <div class="card-list" id="historyList"></div>
+      </div>
+    </section>
+
+    <section class="view" id="dataView">
+      <div class="grid">
+        <section class="panel">
+          <div class="panel-title"><h2>恢复与备份</h2></div>
+          <div class="actions">
+            <button class="primary" id="exportJsonButton" type="button">导出 JSON</button>
+            <button id="exportCsvButton" type="button">导出 CSV</button>
+            <button id="importButton" type="button">导入 JSON</button>
+            <input class="file-input" id="importFile" type="file" accept="application/json,.json">
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-title"><h2>本机记录</h2></div>
+          <div class="stats">
+            <div class="stat"><b id="storedSessions">0</b><span>训练</span></div>
+            <div class="stat"><b id="storedGear">0</b><span>器材</span></div>
+            <div class="stat"><b id="storedArrows">0</b><span>箭数</span></div>
+            <div class="stat"><b id="storedAverage">0.0</b><span>总均分</span></div>
+          </div>
+          <div class="actions" style="margin-top:12px"><button class="danger" id="clearAllButton" type="button">清除全部</button></div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "archery-trainer-flow-v1";
+    const OLD_KEYS = ["archery-trainer-v2", "archery-scorebook-v1"];
+    const scoreValues = ["X","10","9","8","7","6","5","4","3","2","1","M"];
+    const scoreOrder = ["X","10","9","8","7","6","5","4","3","2","1","M"];
+    const SCORE_LINE_CUTTER_MARGIN = .015;
+    const state = { gear: [], components: {risers:[],limbs:[],arrows:[],sights:[],strings:[],plungers:[]}, componentEditing: {}, gearEditing: null, sessions: [], draft: null, analysisId: null, sortDesc: true, previewPoint: null, analysisMarkerStyle: "number" };
+    const COMPONENT_DEFS = [
+      {type:"riser",store:"risers",title:"弓把",selectId:"gearConfigRiser",fields:[["model","弓把型号","text"],["length","弓把长度","text"]]},
+      {type:"limbs",store:"limbs",title:"弓片",selectId:"gearConfigLimbs",fields:[["model","弓片型号","text"],["length","弓片长度","text"],["poundage","弓片磅数","text"]]},
+      {type:"arrow",store:"arrows",title:"箭",selectId:"gearConfigArrow",fields:[["shaft","箭杆","text"],["spine","挠度","text"],["bareShaftLength","裸杆长度","text"],["pointType","箭头类型","select",["钨钢箭头","不锈钢箭头"]],["pointWeight","箭头重量","text"]]},
+      {type:"sight",store:"sights",title:"瞄准器",selectId:"gearConfigSight",fields:[["model","瞄准器型号","text"],["scope","瞄头","text"]]},
+      {type:"string",store:"strings",title:"弦",selectId:"gearConfigString",fields:[["spec","弦","text"]]},
+      {type:"plunger",store:"plungers",title:"侧垫",selectId:"gearConfigPlunger",fields:[["model","侧垫型号","text"],["springType","弹簧类型","text"],["springScale","弹簧刻度","text"]]}
+    ];
+    const $ = id => document.getElementById(id);
+    const el = {
+      tabs:[...document.querySelectorAll(".tab")], views:[...document.querySelectorAll("main > .view")], storageStatus:$("storageStatus"),
+      setupForm:$("setupForm"), startTrainingButton:$("startTrainingButton"), sessionName:$("sessionName"), sessionDate:$("sessionDate"), scoringMode:$("scoringMode"), gearSelect:$("gearSelect"), distance:$("distance"), arrowsPerEnd:$("arrowsPerEnd"), targetFace:$("targetFace"), targetStyle:$("targetStyle"), plannedEnds:$("plannedEnds"), notes:$("notes"), selectedGearSummary:$("selectedGearSummary"), resumeDraftButton:$("resumeDraftButton"), goGearButton:$("goGearButton"),
+      scoreEmpty:$("scoreEmpty"), scoreContent:$("scoreContent"), scoreTitle:$("scoreTitle"), scoreMeta:$("scoreMeta"), totalScore:$("totalScore"), arrowCount:$("arrowCount"), averageScore:$("averageScore"), xCount:$("xCount"), endStatus:$("endStatus"), currentEnd:$("currentEnd"), undoArrowButton:$("undoArrowButton"), clearEndButton:$("clearEndButton"), nextEndButton:$("nextEndButton"), discardDraftButton:$("discardDraftButton"), saveTrainingButton:$("saveTrainingButton"), scoreInputPanel:$("scoreInputPanel"), plotInputPanel:$("plotInputPanel"), scorePad:$("scorePad"), targetCanvas:$("targetCanvas"), histogramCanvas:$("histogramCanvas"), endSummary:$("endSummary"), endsTable:$("endsTable"),
+      analysisEmpty:$("analysisEmpty"), analysisContent:$("analysisContent"), analysisTitle:$("analysisTitle"), analysisMeta:$("analysisMeta"), analysisCanvas:$("analysisCanvas"), backToHistoryButton:$("backToHistoryButton"), analysisMarkerNumber:$("analysisMarkerNumber"), analysisMarkerCross:$("analysisMarkerCross"), analysisTotal:$("analysisTotal"), analysisAverage:$("analysisAverage"), analysisOffset:$("analysisOffset"), analysisVariance:$("analysisVariance"), ellipseDetails:$("ellipseDetails"), analysisHint:$("analysisHint"), endTrendCanvas:$("endTrendCanvas"), endTrendRows:$("endTrendRows"),
+      gearForm:$("gearForm"), gearFormTitle:$("gearFormTitle"), gearName:$("gearName"), gearBowType:$("gearBowType"), gearConfigRiser:$("gearConfigRiser"), gearConfigLimbs:$("gearConfigLimbs"), gearConfigArrow:$("gearConfigArrow"), gearConfigSight:$("gearConfigSight"), gearConfigString:$("gearConfigString"), gearConfigPlunger:$("gearConfigPlunger"), saveGearButton:$("saveGearButton"), cancelGearEditButton:$("cancelGearEditButton"), gearList:$("gearList"), componentLibrary:$("componentLibrary"),
+      historyList:$("historyList"), sortButton:$("sortButton"), exportJsonButton:$("exportJsonButton"), exportCsvButton:$("exportCsvButton"), importButton:$("importButton"), importFile:$("importFile"), clearAllButton:$("clearAllButton"), storedSessions:$("storedSessions"), storedGear:$("storedGear"), storedArrows:$("storedArrows"), storedAverage:$("storedAverage"), toast:$("toast")
+    };
+
+    for(let i=3;i<=12;i++){const o=document.createElement("option");o.value=String(i);o.textContent=String(i);if(i===6)o.selected=true;el.arrowsPerEnd.appendChild(o)}
+    function todayISO(){return new Date().toISOString().slice(0,10)}
+    function uid(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)}
+    function clampInt(v,min,max,f){const n=Number(v);return Number.isInteger(n)?Math.max(min,Math.min(max,n)):f}
+    function defaultComponents(){
+      const now=new Date().toISOString();
+      return {
+        risers:[normalizeComponent(COMPONENT_DEFS[0],{model:"默认弓把",length:"25in",createdAt:now})],
+        limbs:[normalizeComponent(COMPONENT_DEFS[1],{model:"默认弓片",length:"68in",poundage:"40#",createdAt:now})],
+        arrows:[normalizeComponent(COMPONENT_DEFS[2],{shaft:"默认箭杆",spine:"650",bareShaftLength:"",pointType:"钨钢箭头",pointWeight:"120gr",createdAt:now})],
+        sights:[normalizeComponent(COMPONENT_DEFS[3],{model:"默认瞄准器",scope:"",createdAt:now})],
+        strings:[normalizeComponent(COMPONENT_DEFS[4],{spec:"默认弦",createdAt:now})],
+        plungers:[normalizeComponent(COMPONENT_DEFS[5],{model:"默认侧垫",springType:"",springScale:"",createdAt:now})]
+      };
+    }
+    function defaultGear(){return normalizeGear({id:uid(),name:"默认器材",bowType:"反曲弓",componentIds:Object.fromEntries(COMPONENT_DEFS.map(def=>[def.type,state.components[def.store]?.[0]?.id||""])),createdAt:new Date().toISOString()})}
+    function createDraftFromForm(){
+      const gear = state.gear.find(g=>g.id===el.gearSelect.value) || state.gear[0] || defaultGear();
+      return {id:uid(),name:el.sessionName.value.trim()||"训练",date:el.sessionDate.value||todayISO(),scoringMode:el.scoringMode.value,gearId:gear.id,gearSnapshot:snapshotGear(gear),distance:el.distance.value,arrowsPerEnd:clampInt(el.arrowsPerEnd.value,3,12,6),targetFace:el.targetFace.value,targetStyle:el.targetStyle.value,plannedEnds:clampInt(el.plannedEnds.value,1,72,6),notes:el.notes.value.trim(),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),ends:[[]],currentEndIndex:0,status:"draft"};
+    }
+    function normalizeComponent(def,c={}){
+      const item={id:String(c.id||uid()),createdAt:c.createdAt||new Date().toISOString(),updatedAt:c.updatedAt||c.createdAt||new Date().toISOString()};
+      for(const [key,,kind,options] of def.fields){item[key]=String(c[key]||(kind==="select"?(options?.[0]||""):""))}
+      return item;
+    }
+    function normalizeComponents(data={}){
+      const out={};
+      for(const def of COMPONENT_DEFS)out[def.store]=Array.isArray(data[def.store])?data[def.store].map(c=>normalizeComponent(def,c)):[];
+      return out;
+    }
+    function normalizeGear(g={}){
+      const componentIds={...g.componentIds};
+      for(const def of COMPONENT_DEFS)componentIds[def.type]=String(componentIds[def.type]||"");
+      const componentSnapshots={};
+      for(const def of COMPONENT_DEFS){
+        const snap=g.componentSnapshots?.[def.type];
+        componentSnapshots[def.type]=snap?normalizeComponent(def,snap):null;
+      }
+      return {id:String(g.id||uid()),name:String(g.name||"器材"),bowType:String(g.bowType||"反曲弓"),componentIds,componentSnapshots,riser:String(g.riser||""),limbs:String(g.limbs||""),arrows:String(g.arrows||""),other:String(g.other||""),createdAt:g.createdAt||new Date().toISOString(),updatedAt:g.updatedAt||g.createdAt||new Date().toISOString()};
+    }
+    function normalizeGearSnapshot(eq={},s={}){
+      const gear=normalizeGear({...eq,name:eq.name||"未命名器材",bowType:eq.bowType||s.bowType||"反曲弓"});
+      return snapshotGear(gear,true);
+    }
+    function normalizeSession(s){
+      const eq=s.gearSnapshot||s.equipment||{}; const ends=Array.isArray(s.ends)&&s.ends.length?s.ends:[[]];
+      const session={id:String(s.id||uid()),name:String(s.name||"训练"),date:String(s.date||todayISO()),scoringMode:s.scoringMode==="plot"?"plot":"score",gearId:s.gearId||null,gearSnapshot:normalizeGearSnapshot(eq,s),distance:String(s.distance||"18m"),arrowsPerEnd:clampInt(s.arrowsPerEnd,3,12,6),targetFace:String(s.targetFace||"40cm"),targetStyle:s.targetStyle==="half"?"half":"full",plannedEnds:clampInt(s.plannedEnds,1,72,Math.max(1,ends.length)),notes:String(s.notes||""),createdAt:s.createdAt||new Date().toISOString(),updatedAt:s.updatedAt||new Date().toISOString(),ends:ends.map(end=>Array.isArray(end)?end.map(normalizeShot).filter(Boolean):[]),currentEndIndex:clampInt(s.currentEndIndex,0,Math.max(0,ends.length-1),0),status:s.status==="saved"?"saved":"draft"};
+      return rescorePlotShots(session);
+    }
+    function normalizeShot(v){if(typeof v==="object"&&v){const score=normalizeScore(v.score);if(!score)return null;const shot={score};if(Number.isFinite(v.x)&&Number.isFinite(v.y)){shot.x=Math.max(-1.2,Math.min(1.2,Number(v.x)));shot.y=Math.max(-1.2,Math.min(1.2,Number(v.y)))}return shot}const score=normalizeScore(v);return score?{score}:null}
+    function normalizeScore(v){if(v==="X"||v==="M")return v;const n=Number(v);if(Number.isInteger(n)&&n>=1&&n<=10)return String(n);if(n===0)return"M";return null}
+    function load(){
+      try{
+        let raw=localStorage.getItem(STORAGE_KEY);
+        if(!raw){for(const k of OLD_KEYS){raw=localStorage.getItem(k);if(raw)break}}
+        if(raw){const data=JSON.parse(raw);state.components=normalizeComponents(data.components);state.gear=Array.isArray(data.gear)?data.gear.map(normalizeGear):[];state.sessions=Array.isArray(data.sessions)?data.sessions.map(normalizeSession).filter(s=>s.status==="saved"||!data.gear):[];state.draft=data.draft?normalizeSession(data.draft):null;state.analysisId=data.analysisId||state.sessions[0]?.id||null;state.analysisMarkerStyle=data.analysisMarkerStyle==="cross"?"cross":"number"}
+        if(!hasAnyComponents())state.components=defaultComponents();
+        if(!state.gear.length)state.gear=[defaultGear()];
+        state.gear=state.gear.map(g=>normalizeGear(snapshotGear(g,true)));
+        save();
+      }catch{state.components=defaultComponents();state.gear=[defaultGear()];state.sessions=[];state.draft=null;save();toast("已重置损坏的数据")}
+    }
+    function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify({gear:state.gear,components:state.components,sessions:state.sessions,draft:state.draft,analysisId:state.analysisId,analysisMarkerStyle:state.analysisMarkerStyle}));el.storageStatus.textContent="本机保存 "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}
+    function setView(id){const requested=id==="scoreView"?"setupView":id;const effective=requested==="setupView"&&state.draft?"scoreView":requested;const activeTab=effective==="analysisView"?"historyView":requested;el.tabs.forEach(t=>t.classList.toggle("active",t.dataset.view===activeTab));el.views.forEach(v=>v.classList.toggle("active",v.id===effective));if(effective==="analysisView")renderAnalysis();if(effective==="historyView")renderHistory();if(effective==="scoreView"){renderScore();renderHistogram();renderEndTable()}if(effective==="setupView")renderSetupDefaults()}
+    function currentSession(){return state.draft}
+    function currentEnd(s=currentSession()){if(!s)return null;if(!s.ends.length)s.ends=[[]];if(!s.ends[s.currentEndIndex])s.ends[s.currentEndIndex]=[];return s.ends[s.currentEndIndex]}
+    function allShots(s){return s?s.ends.flat():[]}
+    function shotValue(shot){return shot.score==="X"?10:shot.score==="M"?0:Number(shot.score)||0}
+    function statsFor(s){const shots=allShots(s);const total=shots.reduce((sum,sh)=>sum+shotValue(sh),0);const count=shots.length;const plotShots=shots.filter(sh=>Number.isFinite(sh.x)&&Number.isFinite(sh.y));return{shots,total,count,average:count?total/count:0,x:shots.filter(sh=>sh.score==="X").length,plotShots}}
+    function rescorePlotShots(s){if(s&&s.scoringMode==="plot")for(const sh of allShots(s))if(hasPoint(sh))sh.score=scoreFromPoint(sh.x,sh.y,s);return s}
+
+    function render(){renderGearSelect();renderSetupDefaults();renderComponentLibrary();renderGearConfigForm();renderGearList();renderScore();renderHistogram();renderEndTable();renderAnalysis();renderHistory();renderDataStats()}
+    function renderSetupDefaults(){if(!el.sessionDate.value)el.sessionDate.value=todayISO();el.resumeDraftButton.style.display=state.draft?"inline-flex":"none";el.resumeDraftButton.disabled=!state.draft;const gear=state.gear.find(g=>g.id===el.gearSelect.value)||state.gear[0];el.selectedGearSummary.innerHTML=gear?gearSummaryHTML(gear):"还没有器材。先到器材栏新建一套。"}
+    function renderGearSelect(){const selected=el.gearSelect.value;el.gearSelect.innerHTML=state.gear.map(g=>`<option value="${escapeHTML(g.id)}">${escapeHTML(g.name)}</option>`).join("");if(state.gear.some(g=>g.id===selected))el.gearSelect.value=selected}
+    function renderGearConfigForm(){
+      const editing=state.gearEditing?state.gear.find(g=>g.id===state.gearEditing):null;
+      el.gearFormTitle.textContent=editing?"修改整弓配置":"新建整弓配置";
+      el.saveGearButton.textContent=editing?"保存修改":"保存配置";
+      el.cancelGearEditButton.style.display=editing?"inline-flex":"none";
+      if(editing){el.gearName.value=editing.name;el.gearBowType.value=editing.bowType}
+      renderComponentSelectors(editing);
+    }
+    function renderComponentSelectors(editing=null){
+      for(const def of COMPONENT_DEFS){
+        const select=el[def.selectId], current=editing?.componentIds?.[def.type]||select.value||state.components[def.store][0]?.id||"";
+        select.innerHTML=`<option value="">未选择</option>`+state.components[def.store].map(item=>`<option value="${escapeHTML(item.id)}">${escapeHTML(componentLabel(def,item))}</option>`).join("");
+        if([...select.options].some(o=>o.value===current))select.value=current;
+      }
+    }
+    function renderGearList(){
+      if(!state.gear.length){el.gearList.innerHTML=`<div class="empty">暂无整弓配置</div>`;return}
+      el.gearList.innerHTML="";
+      for(const g of state.gear){
+        const card=document.createElement("article");card.className="card";
+        card.innerHTML=`<div class="card-head"><div>${gearSummaryHTML(g)}</div><div class="actions"><button type="button" data-use>选用</button><button type="button" data-edit>修改</button><button class="danger" type="button" data-del>删除</button></div></div>`;
+        card.querySelector("[data-use]").onclick=()=>{el.gearSelect.value=g.id;setView("setupView");renderSetupDefaults()};
+        card.querySelector("[data-edit]").onclick=()=>editGear(g.id);
+        card.querySelector("[data-del]").onclick=()=>deleteGear(g.id);
+        el.gearList.appendChild(card);
+      }
+    }
+    function renderComponentLibrary(){
+      el.componentLibrary.innerHTML="";
+      for(const def of COMPONENT_DEFS){
+        const editingId=state.componentEditing[def.type], editing=state.components[def.store].find(item=>item.id===editingId)||null;
+        const block=document.createElement("section");block.className="component-block";
+        block.innerHTML=`<div class="component-head"><h3>${escapeHTML(def.title)}</h3><span class="meta">${state.components[def.store].length} 个</span></div><form class="form-grid" style="--component-cols:${def.fields.length}" data-type="${escapeHTML(def.type)}">${componentFieldsHTML(def,editing)}<div class="actions wide"><button class="primary" type="submit">${editing?"保存修改":"新建"+def.title}</button>${editing?`<button type="button" data-cancel>取消编辑</button>`:""}</div></form><div class="part-list">${componentListHTML(def)}</div>`;
+        block.querySelector("form").onsubmit=e=>{e.preventDefault();saveComponent(def)};
+        const cancel=block.querySelector("[data-cancel]");if(cancel)cancel.onclick=()=>{state.componentEditing[def.type]=null;renderComponentLibrary()};
+        block.querySelectorAll("[data-edit]").forEach(btn=>btn.onclick=()=>editComponent(def,btn.dataset.edit));
+        block.querySelectorAll("[data-del]").forEach(btn=>btn.onclick=()=>deleteComponent(def,btn.dataset.del));
+        el.componentLibrary.appendChild(block);
+      }
+    }
+    function componentFieldsHTML(def,item){return def.fields.map(([key,label,kind,options])=>kind==="select"?`<label>${escapeHTML(label)}<select data-field="${escapeHTML(key)}">${options.map(opt=>`<option ${item?.[key]===opt?"selected":""}>${escapeHTML(opt)}</option>`).join("")}</select></label>`:`<label>${escapeHTML(label)}<input data-field="${escapeHTML(key)}" maxlength="80" value="${escapeHTML(item?.[key]||"")}" placeholder="${escapeHTML(label)}"></label>`).join("")}
+    function componentListHTML(def){const items=state.components[def.store];if(!items.length)return `<div class="empty">暂无${escapeHTML(def.title)}</div>`;return items.map(item=>`<article class="part-card"><div><div class="card-name">${escapeHTML(componentLabel(def,item))}</div><div class="meta">${escapeHTML(componentDetail(def,item))}</div></div><div class="actions"><button type="button" data-edit="${escapeHTML(item.id)}">修改</button><button class="danger" type="button" data-del="${escapeHTML(item.id)}">删除</button></div></article>`).join("")}
+    function saveComponent(def){
+      const form=el.componentLibrary.querySelector(`form[data-type="${def.type}"]`), editingId=state.componentEditing[def.type], item=editingId?state.components[def.store].find(x=>x.id===editingId):null;
+      const data={id:item?.id||uid(),createdAt:item?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+      for(const [key] of def.fields)data[key]=form.querySelector(`[data-field="${key}"]`).value.trim();
+      const normalized=normalizeComponent(def,data);
+      if(editingId)state.components[def.store]=state.components[def.store].map(x=>x.id===editingId?normalized:x);else state.components[def.store].unshift(normalized);
+      refreshGearSnapshotsForComponent(def,normalized);state.componentEditing[def.type]=null;save();render();toast(def.title+"已保存");
+    }
+    function editComponent(def,id){state.componentEditing[def.type]=id;renderComponentLibrary()}
+    function deleteComponent(def,id){
+      if(!confirm("删除这个"+def.title+"？"))return;
+      state.components[def.store]=state.components[def.store].filter(item=>item.id!==id);
+      for(const gear of state.gear)if(gear.componentIds?.[def.type]===id){gear.componentIds[def.type]="";gear.componentSnapshots[def.type]=null}
+      save();render();toast(def.title+"已删除");
+    }
+    function editGear(id){const g=state.gear.find(x=>x.id===id);if(!g)return;state.gearEditing=id;el.gearName.value=g.name;el.gearBowType.value=g.bowType;renderGearConfigForm();toast("正在修改整弓配置")}
+    function resetGearForm(){state.gearEditing=null;el.gearForm.reset();el.gearBowType.value="反曲弓";renderGearConfigForm()}
+    function gearSummaryHTML(g){const rows=COMPONENT_DEFS.map(def=>[def.title,componentTextForGear(g,def)]).filter(([,text])=>text&&text!=="-").map(([title,text])=>`${title} ${text}`).join(" · ");const legacy=[g.riser&&`弓把 ${g.riser}`,g.limbs&&`弓片 ${g.limbs}`,g.arrows&&`箭 ${g.arrows}`,g.other].filter(Boolean).join(" · ");return `<div class="card-name">${escapeHTML(g.name)}</div><div class="meta">${escapeHTML(g.bowType)} · ${escapeHTML(rows||legacy||"未填写参数")}</div>`}
+    function componentLabel(def,item){const values=def.fields.map(([key])=>item?.[key]).filter(Boolean);return values.slice(0,3).join(" · ")||"未命名"+def.title}
+    function componentDetail(def,item){return def.fields.map(([key,label])=>item?.[key]?`${label}: ${item[key]}`:"").filter(Boolean).join(" · ")||"未填写参数"}
+    function componentTextForGear(g,def){const item=componentForGear(g,def);if(item)return componentLabel(def,item);if(def.type==="riser")return g.riser||"-";if(def.type==="limbs")return g.limbs||"-";if(def.type==="arrow")return g.arrows||"-";if(def.type==="string")return g.other||"-";return "-"}
+    function componentForGear(g,def){const id=g.componentIds?.[def.type];return state.components[def.store].find(item=>item.id===id)||g.componentSnapshots?.[def.type]||null}
+    function hasAnyComponents(){return COMPONENT_DEFS.some(def=>state.components[def.store]?.length)}
+    function refreshGearSnapshotsForComponent(def,item){for(const gear of state.gear)if(gear.componentIds?.[def.type]===item.id)gear.componentSnapshots[def.type]=normalizeComponent(def,item)}
+    function snapshotGear(g,keepSnapshots=false){
+      const base=normalizeGear(g), snapshots={};
+      for(const def of COMPONENT_DEFS){
+        const item=state.components[def.store].find(x=>x.id===base.componentIds[def.type]);
+        snapshots[def.type]=item?normalizeComponent(def,item):(keepSnapshots?base.componentSnapshots[def.type]:null);
+      }
+      return {...base,componentSnapshots:snapshots};
+    }
+
+    function renderScore(){
+      const s=currentSession();el.scoreEmpty.style.display=s?"none":"block";el.scoreContent.style.display=s?"grid":"none";if(!s)return;
+      const st=statsFor(s);const end=currentEnd(s);const full=end.length>=s.arrowsPerEnd;
+      el.scoreTitle.textContent=s.name;el.scoreMeta.textContent=`${s.date} · ${s.distance} · ${s.gearSnapshot.name} · 第 ${s.currentEndIndex+1}/${s.plannedEnds} 组`;
+      el.totalScore.textContent=st.total;el.arrowCount.textContent=st.count;el.averageScore.textContent=st.average.toFixed(1);el.xCount.textContent=st.x;
+      el.currentEnd.style.setProperty("--slots",s.arrowsPerEnd);el.currentEnd.innerHTML="";for(let i=0;i<s.arrowsPerEnd;i++){const slot=document.createElement("div");const shot=end[i];slot.className="arrow-slot"+(shot?" filled":"");slot.textContent=shot?shot.score:String(i+1);el.currentEnd.appendChild(slot)}
+      el.endStatus.textContent=`第 ${s.currentEndIndex+1} 组 · ${end.length}/${s.arrowsPerEnd}`;
+      el.scoreInputPanel.style.display=s.scoringMode==="score"?"block":"none";el.plotInputPanel.style.display=s.scoringMode==="plot"?"block":"none";
+      el.nextEndButton.disabled=!full;el.saveTrainingButton.disabled=st.count===0;renderScorePad();drawTarget(el.targetCanvas,s,{mode:"current"});document.title=st.count?`射箭训练 · ${st.total}`:"射箭训练";
+    }
+    function renderScorePad(){el.scorePad.innerHTML="";const s=currentSession();const full=s&&currentEnd(s).length>=s.arrowsPerEnd;for(const score of scoreValues){const b=document.createElement("button");b.type="button";b.className="score "+scoreClass(score);b.textContent=score;b.disabled=!!full;b.onclick=()=>addScore(score);el.scorePad.appendChild(b)}}
+    function renderEndTable(){const s=currentSession();if(!s){el.endsTable.innerHTML="";return}let running=0;const rows=s.ends.map((end,i)=>({end,i})).filter(x=>x.end.length).map(({end,i})=>{const subtotal=end.reduce((sum,sh)=>sum+shotValue(sh),0);running+=subtotal;const plotted=end.filter(sh=>Number.isFinite(sh.x)).length;return`<tr><td>${i+1}</td><td>${end.map(sh=>sh.score).join(" ")}</td><td>${subtotal}</td><td>${running}</td><td>${plotted?plotted+" 点":"-"}</td></tr>`});el.endsTable.innerHTML=rows.length?rows.join(""):`<tr><td colspan="5" class="meta">暂无箭值</td></tr>`;el.endSummary.textContent=`${rows.length} 组`}
+    function renderHistogram(){drawHistogram(el.histogramCanvas,currentSession())}
+
+    function startTraining(){try{if(state.draft&&statsFor(state.draft).count>0&&!confirm("当前有未保存训练，要覆盖并新建吗？"))return;state.draft=createDraftFromForm();save();setView("setupView");renderDataStats();requestAnimationFrame(()=>window.scrollTo(0,0));toast("已开始训练")}catch(error){alert("开始训练失败：" + (error && error.message ? error.message : error));}}
+    function addScore(score){addShot({score})}
+    function addPlotShot(point){const s=currentSession();addShot({score:scoreFromPoint(point.x,point.y,s),x:point.x,y:point.y})}
+    function addShot(shot){const s=currentSession();if(!s)return;const end=currentEnd(s);if(end.length>=s.arrowsPerEnd){toast("本组已满，请点下一组");return}end.push(shot);s.updatedAt=new Date().toISOString();save();renderScore();renderHistogram();renderEndTable()}
+    function undoArrow(){const s=currentSession();if(!s)return;const end=currentEnd(s);if(end.length){end.pop();s.updatedAt=new Date().toISOString();save();renderScore();renderHistogram();renderEndTable()}}
+    function clearEnd(){const s=currentSession();if(!s)return;if(currentEnd(s).length&&!confirm("清空当前组？"))return;s.ends[s.currentEndIndex]=[];s.updatedAt=new Date().toISOString();save();renderScore();renderHistogram();renderEndTable()}
+    function nextEnd(){const s=currentSession();if(!s)return;const end=currentEnd(s);if(end.length<s.arrowsPerEnd){toast("本组打满后才能进入下一组");return}s.currentEndIndex+=1;if(!s.ends[s.currentEndIndex])s.ends[s.currentEndIndex]=[];state.previewPoint=null;s.updatedAt=new Date().toISOString();save();renderScore();renderEndTable()}
+    function saveTraining(){const s=currentSession();if(!s||!statsFor(s).count)return;s.ends=s.ends.filter(end=>end.length);s.status="saved";s.updatedAt=new Date().toISOString();state.sessions.unshift(normalizeSession(s));state.analysisId=s.id;state.draft=null;save();render();setView("analysisView");toast("训练已保存")}
+    function discardDraft(){if(!state.draft)return;if(statsFor(state.draft).count>0&&!confirm("放弃这次未保存训练？"))return;state.draft=null;state.previewPoint=null;save();render();setView("setupView");toast("已放弃训练")}
+
+    function analysisSession(){return state.sessions.find(s=>s.id===state.analysisId)||state.sessions[0]||null}
+    function renderAnalysis(){
+      renderAnalysisMarkerButtons();
+      const s=analysisSession();el.analysisEmpty.style.display=s?"none":"block";el.analysisContent.style.display=s?"grid":"none";if(!s){drawEndTrend(el.endTrendCanvas,[]);renderEndTrendRows([]);return}
+      const st=statsFor(s);el.analysisTitle.textContent=s.name;el.analysisMeta.textContent=`${s.date} · ${s.distance} · ${s.gearSnapshot.name}`;el.analysisTotal.textContent=st.total;el.analysisAverage.textContent=st.average.toFixed(1);
+      const analysis=analyzeAll(st.plotShots);el.analysisOffset.textContent=analysis?`${(analysis.offset*100).toFixed(0)}% ${directionText(analysis.meanX,analysis.meanY)}`:"--";el.analysisVariance.textContent=analysis?`${analysis.variance.toFixed(4)}`:"--";
+      const endRows=endMetrics(s);drawEndTrend(el.endTrendCanvas,endRows);renderEndTrendRows(endRows);
+      drawTarget(el.analysisCanvas,s,{mode:"all",ellipses:true,markerStyle:state.analysisMarkerStyle});
+      if(!analysis){el.ellipseDetails.innerHTML=`<div class="hint">记落点训练至少需要 3 个落点才能显示椭圆。</div>`;el.analysisHint.textContent="只记分训练会显示分数统计和环数分布。";return}
+      const ellipses=coverageEllipses(st.plotShots);el.ellipseDetails.innerHTML=ellipses.map(e=>`<div class="analysis-card"><b>${Math.round(e.p*100)}%</b><span>中心 ${directionText(e.cx,e.cy)} · 长轴 ${(e.major*200).toFixed(0)}% · 短轴 ${(e.minor*200).toFixed(0)}%</span></div>`).join("");
+      const wider=analysis.varX>analysis.varY*1.25?"横向离散更大":analysis.varY>analysis.varX*1.25?"纵向离散更大":"横纵离散接近";
+      el.analysisHint.textContent=`整体组中心偏${directionText(analysis.meanX,analysis.meanY)}；${wider}。椭圆按离所有落点中心最近的箭支子集分别计算，因此中心可以不同。`;
+    }
+    function renderAnalysisMarkerButtons(){const cross=state.analysisMarkerStyle==="cross";el.analysisMarkerNumber.classList.toggle("active",!cross);el.analysisMarkerCross.classList.toggle("active",cross);el.analysisMarkerNumber.setAttribute("aria-pressed",String(!cross));el.analysisMarkerCross.setAttribute("aria-pressed",String(cross))}
+    function setAnalysisMarkerStyle(style){state.analysisMarkerStyle=style==="cross"?"cross":"number";save();renderAnalysis()}
+
+    function prepareCanvas(canvas){
+      const rect=canvas.getBoundingClientRect(),dpr=Math.max(1,Math.min(3,window.devicePixelRatio||1));
+      const fallback={w:900,h:canvas.classList.contains("target-canvas")?900:canvas.classList.contains("trend-canvas")?330:240};
+      const w=Math.max(1,Math.round(rect.width||canvas.clientWidth||canvas._logicalWidth||fallback.w));
+      const h=Math.max(1,Math.round(rect.height||canvas.clientHeight||canvas._logicalHeight||fallback.h));
+      const bw=Math.round(w*dpr),bh=Math.round(h*dpr);
+      if(canvas.width!==bw||canvas.height!==bh){canvas.width=bw;canvas.height=bh}
+      canvas._logicalWidth=w;canvas._logicalHeight=h;
+      const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};
+    }
+    function canvasLogicalSize(canvas){const rect=canvas.getBoundingClientRect();return{w:canvas._logicalWidth||Math.round(rect.width)||canvas.width,h:canvas._logicalHeight||Math.round(rect.height)||canvas.height}}
+    function drawTarget(canvas,s,opts={}){
+      const box=prepareCanvas(canvas),ctx=box.ctx,geom=targetGeometry(canvas,s,box);ctx.clearRect(0,0,box.w,box.h);ctx.fillStyle="#f8faf7";ctx.fillRect(0,0,box.w,box.h);
+      drawRings(ctx,geom,{maxRing:s&&s.targetStyle==="half"?6:10});
+      const shots=opts.mode==="current"?currentEnd(s).filter(hasPoint):allShots(s).filter(hasPoint);if(opts.ellipses)drawCoverageEllipses(ctx,geom,shots);shots.forEach((sh,i)=>opts.markerStyle==="cross"?drawShotCross(ctx,geom,sh,"#202520",3.5):drawShot(ctx,geom,sh,"#202520",5.5,i+1));if(opts.mode==="current"&&state.previewPoint)drawShot(ctx,geom,state.previewPoint,"rgba(47,123,87,.55)",7.5);
+    }
+    function targetGeometry(canvas,s,box=null){const size=box||canvasLogicalSize(canvas),w=size.w,h=size.h,visibleR=Math.min(w,h)*.46;if(s&&s.targetStyle==="half")return{cx:w/2,cy:h/2,r:visibleR/.6,half:true,visibleMax:.6};return{cx:w/2,cy:h/2,r:visibleR,half:false,visibleMax:1}}
+    function drawRings(ctx,g,opts={}){const colors=["#fff","#fff","#262b29","#262b29","#2e84bd","#2e84bd","#e24f43","#e24f43","#f4cf43","#f4cf43"],maxRing=opts.maxRing||10;for(let i=maxRing;i>=1;i--){ctx.beginPath();ctx.arc(g.cx,g.cy,g.r*i/10,0,Math.PI*2);ctx.fillStyle=colors[10-i];ctx.fill();ctx.strokeStyle=i<=2?"rgba(0,0,0,.35)":"rgba(255,255,255,.72)";ctx.lineWidth=2;ctx.stroke()}ctx.beginPath();ctx.arc(g.cx,g.cy,g.r*.05,0,Math.PI*2);ctx.strokeStyle="rgba(0,0,0,.55)";ctx.lineWidth=2;ctx.stroke()}
+    function drawShot(ctx,g,sh,color,size,label){const p=toCanvas(sh,g);ctx.beginPath();ctx.arc(p.x,p.y,size,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle="white";ctx.stroke();if(label){ctx.fillStyle="white";ctx.font="700 8px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(label),p.x,p.y+.25)}}
+    function drawShotCross(ctx,g,sh,color,size){const p=toCanvas(sh,g);ctx.save();ctx.lineCap="round";ctx.lineWidth=2.5;ctx.strokeStyle="rgba(255,255,255,.88)";ctx.beginPath();ctx.moveTo(p.x-size,p.y-size);ctx.lineTo(p.x+size,p.y+size);ctx.moveTo(p.x+size,p.y-size);ctx.lineTo(p.x-size,p.y+size);ctx.stroke();ctx.lineWidth=1.2;ctx.strokeStyle=color;ctx.stroke();ctx.restore()}
+    function toCanvas(p,g){return{x:g.cx+p.x*g.r,y:g.cy+p.y*g.r}}
+    function fromCanvas(event){const s=currentSession(),c=el.targetCanvas,rect=c.getBoundingClientRect(),g=targetGeometry(c,s);const px=event.clientX-rect.left,py=event.clientY-rect.top;const x=(px-g.cx)/g.r,y=(py-g.cy)/g.r;return{x:Math.max(-1.2,Math.min(1.2,x)),y:Math.max(-1.2,Math.min(1.2,y))}}
+    function hasPoint(sh){return Number.isFinite(sh.x)&&Number.isFinite(sh.y)}
+    function scoreFromPoint(x,y,s){const outer=s&&s.targetStyle==="half"?.6:1,r=Math.max(0,Math.hypot(x,y)-SCORE_LINE_CUTTER_MARGIN);if(r>outer)return"M";if(r<=.05)return"X";return String(Math.max(1,11-Math.ceil(r*10)))}
+    function drawCoverageEllipses(ctx,g,shots){const colors={.5:"#00b050",.7:"#7c3aed",.9:"#ff7a00"};for(const e of coverageEllipses(shots)){ctx.save();const c=toCanvas({x:e.cx,y:e.cy},g);ctx.translate(c.x,c.y);ctx.rotate(e.angle);ctx.beginPath();ctx.ellipse(0,0,e.major*g.r,e.minor*g.r,0,0,Math.PI*2);ctx.strokeStyle="rgba(255,255,255,.92)";ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle=colors[e.p];ctx.lineWidth=2.5;ctx.stroke();ctx.restore()}}
+    function drawEndTrend(canvas,rows){
+      const box=prepareCanvas(canvas),ctx=box.ctx,cw=box.w,ch=box.h;ctx.clearRect(0,0,cw,ch);ctx.fillStyle="#fbfcfa";ctx.fillRect(0,0,cw,ch);
+      const pad={l:74,r:30,t:58,b:66},w=Math.max(1,cw-pad.l-pad.r),h=Math.max(1,ch-pad.t-pad.b);
+      ctx.strokeStyle="#d7ded7";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,pad.t+h);ctx.lineTo(pad.l+w,pad.t+h);ctx.stroke();
+      if(!rows.length){ctx.fillStyle="#68736b";ctx.font="900 20px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("记落点训练保存后，会显示每组偏移和离散度变化",cw/2,ch/2);return}
+      const maxVal=Math.max(8,...rows.flatMap(r=>[r.offset*100,r.spread*100]))*1.18;
+      for(let i=0;i<=4;i++){const v=maxVal*(1-i/4),y=pad.t+h*i/4;ctx.strokeStyle=i===4?"#d7ded7":"rgba(215,222,215,.75)";ctx.lineWidth=1.25;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+w,y);ctx.stroke();ctx.fillStyle="#4f5b53";ctx.font="800 15px system-ui";ctx.textAlign="right";ctx.textBaseline="middle";ctx.fillText(`${v.toFixed(0)}%`,pad.l-10,y)}
+      const xAt=i=>rows.length===1?pad.l+w/2:pad.l+i*w/(rows.length-1),yAt=v=>pad.t+h-(v/maxVal)*h;
+      function line(color,get){ctx.strokeStyle=color;ctx.lineWidth=4.5;ctx.beginPath();rows.forEach((r,i)=>{const x=xAt(i),y=yAt(get(r));if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)});if(rows.length>1)ctx.stroke();rows.forEach((r,i)=>{const x=xAt(i),y=yAt(get(r));ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle="#fff";ctx.stroke()})}
+      line("#16804f",r=>r.offset*100);line("#1769b3",r=>r.spread*100);
+      ctx.fillStyle="#16804f";ctx.fillRect(pad.l,pad.t-32,26,5);ctx.fillStyle="#202520";ctx.font="900 16px system-ui";ctx.textAlign="left";ctx.textBaseline="alphabetic";ctx.fillText("组中心偏移",pad.l+36,pad.t-26);
+      ctx.fillStyle="#1769b3";ctx.fillRect(pad.l+170,pad.t-32,26,5);ctx.fillStyle="#202520";ctx.fillText("离散度",pad.l+206,pad.t-26);
+      const step=Math.max(1,Math.ceil(rows.length/9));rows.forEach((r,i)=>{if(i%step&&i!==rows.length-1)return;ctx.fillStyle="#4f5b53";ctx.font="900 15px system-ui";ctx.textAlign="center";ctx.fillText(String(r.index),xAt(i),pad.t+h+34)})
+    }
+    function drawHistogram(canvas,s){const box=prepareCanvas(canvas),ctx=box.ctx,cw=box.w,ch=box.h;ctx.clearRect(0,0,cw,ch);ctx.fillStyle="#fbfcfa";ctx.fillRect(0,0,cw,ch);const counts=Object.fromEntries(scoreOrder.map(sc=>[sc,0]));if(s)for(const sh of allShots(s))counts[sh.score]=(counts[sh.score]||0)+1;const max=Math.max(1,...Object.values(counts)),pad={l:58,r:22,t:28,b:52},w=Math.max(1,cw-pad.l-pad.r),h=Math.max(1,ch-pad.t-pad.b);ctx.strokeStyle="#d7ded7";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,pad.t+h);ctx.lineTo(pad.l+w,pad.t+h);ctx.stroke();scoreOrder.forEach((sc,i)=>{const count=counts[sc],step=w/scoreOrder.length,bw=step*.66,x=pad.l+i*step+(step-bw)/2,bh=h*count/max,y=pad.t+h-bh;ctx.fillStyle=scoreColor(sc);ctx.fillRect(x,y,bw,bh);ctx.fillStyle="#202520";ctx.font="800 20px system-ui";ctx.textAlign="center";if(count)ctx.fillText(String(count),x+bw/2,y-8);ctx.fillStyle="#4f5b53";ctx.font="900 18px system-ui";ctx.fillText(sc,x+bw/2,pad.t+h+30)})}
+    function scoreClass(sc){if(sc==="X"||sc==="10"||sc==="9")return"gold";if(sc==="8"||sc==="7")return"red";if(sc==="6"||sc==="5")return"blue";if(sc==="4"||sc==="3")return"black";return"white"}
+    function scoreColor(sc){if(sc==="X"||sc==="10"||sc==="9")return"#f1c93d";if(sc==="8"||sc==="7")return"#e35f53";if(sc==="6"||sc==="5")return"#4f9ccc";if(sc==="4"||sc==="3")return"#393f3c";return"#d9ded8"}
+
+    function endMetrics(s){return s?s.ends.map((end,i)=>{const points=end.filter(hasPoint),a=analyzePoints(points);if(!a)return null;const total=end.reduce((sum,sh)=>sum+shotValue(sh),0);return{index:i+1,count:points.length,total,average:end.length?total/end.length:0,...a,spread:Math.sqrt(a.variance)}}).filter(Boolean):[]}
+    function renderEndTrendRows(rows){el.endTrendRows.innerHTML=rows.length?rows.map(r=>`<tr><td>${r.index}</td><td>${r.count}</td><td>${r.average.toFixed(1)}</td><td>${(r.offset*100).toFixed(1)}%</td><td>${directionText(r.meanX,r.meanY)}</td><td>${r.variance.toFixed(4)}</td><td>${(r.spread*100).toFixed(1)}%</td></tr>`).join(""):`<tr><td colspan="7" class="meta">暂无分组落点数据</td></tr>`}
+    function analyzePoints(points){if(!points.length)return null;const n=points.length,mx=points.reduce((a,p)=>a+p.x,0)/n,my=points.reduce((a,p)=>a+p.y,0)/n;let vx=0,vy=0;if(n>1){for(const p of points){vx+=(p.x-mx)**2;vy+=(p.y-my)**2}vx/=n-1;vy/=n-1}return{meanX:mx,meanY:my,varX:vx,varY:vy,variance:vx+vy,offset:Math.hypot(mx,my)}}
+    function analyzeAll(points){return points.length<2?null:analyzePoints(points)}
+    function coverageEllipses(points){if(points.length<3)return[];const center=analyzePoints(points);return[.5,.7,.9].map(p=>{const count=Math.max(3,Math.min(points.length,Math.ceil(points.length*p)));const subset=[...points].sort((a,b)=>Math.hypot(a.x-center.meanX,a.y-center.meanY)-Math.hypot(b.x-center.meanX,b.y-center.meanY)).slice(0,count);return{p,...mvee(subset)}})}
+    function mvee(points){const n=points.length,d=2;if(n<3)return covarianceEllipse(points);let u=Array(n).fill(1/n);for(let iter=0;iter<800;iter++){const X=[0,0,0,0,0,0,0,0,0];for(let i=0;i<n;i++){const q=[points[i].x,points[i].y,1],ui=u[i];for(let r=0;r<3;r++)for(let c=0;c<3;c++)X[r*3+c]+=ui*q[r]*q[c]}const inv=inv3(X);if(!inv)return covarianceEllipse(points);let maxM=-Infinity,j=0;for(let i=0;i<n;i++){const q=[points[i].x,points[i].y,1];let m=0;for(let r=0;r<3;r++)for(let c=0;c<3;c++)m+=q[r]*inv[r*3+c]*q[c];if(m>maxM){maxM=m;j=i}}const step=(maxM-d-1)/((d+1)*(maxM-1));if(step<=1e-7)break;u=u.map((v,i)=>(1-step)*v+(i===j?step:0))}
+      let cx=0,cy=0;for(let i=0;i<n;i++){cx+=u[i]*points[i].x;cy+=u[i]*points[i].y}let sxx=0,syy=0,sxy=0;for(let i=0;i<n;i++){const dx=points[i].x-cx,dy=points[i].y-cy;sxx+=u[i]*dx*dx;syy+=u[i]*dy*dy;sxy+=u[i]*dx*dy}const invS=inv2([sxx,sxy,sxy,syy]);if(!invS)return covarianceEllipse(points);const A=invS.map(v=>v/2);return ellipseFromA(cx,cy,A)}
+    function covarianceEllipse(points){const a=analyzeAll(points);if(!a)return{cx:0,cy:0,major:.01,minor:.01,angle:0};const cov=[a.varX,0,0,a.varY];return ellipseFromCov(a.meanX,a.meanY,cov,2)}
+    function ellipseFromA(cx,cy,A){const eig=eigen2(A[0],A[1],A[3]);return{cx,cy,major:1/Math.sqrt(Math.max(eig.l2,1e-8)),minor:1/Math.sqrt(Math.max(eig.l1,1e-8)),angle:eig.angle+Math.PI/2}}
+    function ellipseFromCov(cx,cy,C,factor){const eig=eigen2(C[0],C[1],C[3]);return{cx,cy,major:Math.sqrt(Math.max(eig.l1,1e-8))*factor,minor:Math.sqrt(Math.max(eig.l2,1e-8))*factor,angle:eig.angle}}
+    function eigen2(a,b,d){const tr=a+d,disc=Math.sqrt(Math.max(0,((a-d)/2)**2+b*b)),l1=tr/2+disc,l2=tr/2-disc,angle=.5*Math.atan2(2*b,a-d);return{l1,l2,angle}}
+    function inv2(m){const det=m[0]*m[3]-m[1]*m[2];if(Math.abs(det)<1e-10)return null;return[m[3]/det,-m[1]/det,-m[2]/det,m[0]/det]}
+    function inv3(m){const[a,b,c,d,e,f,g,h,i]=m,A=e*i-f*h,B=-(d*i-f*g),C=d*h-e*g,D=-(b*i-c*h),E=a*i-c*g,F=-(a*h-b*g),G=b*f-c*e,H=-(a*f-c*d),I=a*e-b*d,det=a*A+b*B+c*C;if(Math.abs(det)<1e-12)return null;return[A/det,D/det,G/det,B/det,E/det,H/det,C/det,F/det,I/det]}
+    function directionText(x,y){const p=[];if(Math.abs(y)>.04)p.push(y<0?"上":"下");if(Math.abs(x)>.04)p.push(x<0?"左":"右");return p.length?p.join(""):"居中"}
+
+    function addGear(){
+      const existing=state.gearEditing?state.gear.find(g=>g.id===state.gearEditing):null;
+      const componentIds=Object.fromEntries(COMPONENT_DEFS.map(def=>[def.type,el[def.selectId].value]));
+      const gear=snapshotGear(normalizeGear({id:existing?.id||uid(),name:el.gearName.value.trim()||"新器材",bowType:el.gearBowType.value,componentIds,createdAt:existing?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()}));
+      if(existing)state.gear=state.gear.map(g=>g.id===existing.id?gear:g);else state.gear.unshift(gear);
+      state.gearEditing=null;el.gearForm.reset();el.gearBowType.value="反曲弓";save();render();el.gearSelect.value=gear.id;renderSetupDefaults();toast("整弓配置已保存");
+    }
+    function deleteGear(id){if(state.gear.length<=1){toast("至少保留一套整弓配置");return}if(!confirm("删除这套整弓配置？"))return;state.gear=state.gear.filter(g=>g.id!==id);if(state.gearEditing===id)state.gearEditing=null;if(el.gearSelect.value===id)el.gearSelect.value=state.gear[0]?.id||"";save();render()}
+    function renderHistory(){if(!state.sessions.length){el.historyList.innerHTML=`<div class="empty">暂无历史训练</div>`;return}const sessions=[...state.sessions].sort((a,b)=>state.sortDesc?new Date(b.date)-new Date(a.date):new Date(a.date)-new Date(b.date));el.historyList.innerHTML="";for(const s of sessions){const st=statsFor(s);const card=document.createElement("article");card.className="card";card.innerHTML=`<div class="card-head"><div><div class="card-name">${escapeHTML(s.name)}</div><div class="meta">${s.date} · ${escapeHTML(s.distance)} · ${escapeHTML(s.gearSnapshot.name)} · ${s.scoringMode==="plot"?"记落点":"只记分"}</div></div><div class="actions"><button type="button" data-open>分析</button><button type="button" data-copy>复制为新训练</button><button class="danger" type="button" data-del>删除</button></div></div><div class="mini-stats"><div class="mini"><b>${st.total}</b><span>总分</span></div><div class="mini"><b>${st.count}</b><span>箭数</span></div><div class="mini"><b>${st.average.toFixed(1)}</b><span>均分</span></div><div class="mini"><b>${st.x}</b><span>X</span></div><div class="mini"><b>${st.plotShots.length}</b><span>落点</span></div></div>`;card.querySelector("[data-open]").onclick=()=>{state.analysisId=s.id;save();renderAnalysis();setView("analysisView")};card.querySelector("[data-copy]").onclick=()=>{state.draft=normalizeSession({...JSON.parse(JSON.stringify(s)),id:uid(),status:"draft",ends:[[]],currentEndIndex:0,createdAt:new Date().toISOString()});save();render();setView("scoreView")};card.querySelector("[data-del]").onclick=()=>deleteSession(s.id);el.historyList.appendChild(card)}}
+    function deleteSession(id){if(!confirm("删除这次训练？"))return;state.sessions=state.sessions.filter(s=>s.id!==id);if(state.analysisId===id)state.analysisId=state.sessions[0]?.id||null;save();render()}
+    function renderDataStats(){const totals=state.sessions.map(statsFor),arrows=totals.reduce((a,s)=>a+s.count,0),score=totals.reduce((a,s)=>a+s.total,0);el.storedSessions.textContent=state.sessions.length;el.storedGear.textContent=state.gear.length;el.storedArrows.textContent=arrows;el.storedAverage.textContent=arrows?(score/arrows).toFixed(1):"0.0"}
+    function exportJSON(){download("archery-trainer-flow.json",JSON.stringify({exportedAt:new Date().toISOString(),gear:state.gear,components:state.components,sessions:state.sessions,draft:state.draft,analysisId:state.analysisId,analysisMarkerStyle:state.analysisMarkerStyle},null,2),"application/json")}
+    function exportCSV(){const rows=[["date","name","mode","gear","distance","end","shot","score","x","y"]];for(const s of state.sessions){s.ends.forEach((end,ei)=>end.forEach((sh,si)=>rows.push([s.date,s.name,s.scoringMode,s.gearSnapshot.name,s.distance,ei+1,si+1,sh.score,sh.x??"",sh.y??""])))}download("archery-trainer-flow.csv",rows.map(r=>r.map(csvCell).join(",")).join("\n"),"text/csv")}
+    function importJSON(file){const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(String(reader.result||"{}"));state.components=normalizeComponents(d.components);if(!hasAnyComponents())state.components=defaultComponents();state.gear=Array.isArray(d.gear)?d.gear.map(normalizeGear):[defaultGear()];if(!state.gear.length)state.gear=[defaultGear()];state.gear=state.gear.map(g=>normalizeGear(snapshotGear(g,true)));state.sessions=Array.isArray(d.sessions)?d.sessions.map(normalizeSession).map(s=>({...s,status:"saved"})):[];state.draft=d.draft?normalizeSession(d.draft):null;state.analysisId=d.analysisId||state.sessions[0]?.id||null;if(d.analysisMarkerStyle==="cross"||d.analysisMarkerStyle==="number")state.analysisMarkerStyle=d.analysisMarkerStyle;save();render();toast("导入完成")}catch{toast("导入失败")}};reader.readAsText(file)}
+    function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)}
+    function csvCell(v){return`"${String(v).replaceAll('"','""')}"`}
+    function escapeHTML(v){return String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;")}
+    let toastTimer=null;function toast(msg){clearTimeout(toastTimer);el.toast.textContent=msg;el.toast.classList.add("show");toastTimer=setTimeout(()=>el.toast.classList.remove("show"),1600)}
+
+    el.tabs.forEach(t=>t.onclick=()=>setView(t.dataset.view));el.gearSelect.onchange=renderSetupDefaults;el.goGearButton.onclick=()=>setView("gearView");el.startTrainingButton.onclick=e=>{e.preventDefault();startTraining()};el.setupForm.onsubmit=e=>{e.preventDefault();startTraining()};el.resumeDraftButton.onclick=()=>{if(state.draft){render();setView("setupView")}};el.gearForm.onsubmit=e=>{e.preventDefault();addGear()};el.cancelGearEditButton.onclick=resetGearForm;el.undoArrowButton.onclick=undoArrow;el.clearEndButton.onclick=clearEnd;el.nextEndButton.onclick=nextEnd;el.discardDraftButton.onclick=discardDraft;el.saveTrainingButton.onclick=saveTraining;el.backToHistoryButton.onclick=()=>setView("historyView");el.analysisMarkerNumber.onclick=()=>setAnalysisMarkerStyle("number");el.analysisMarkerCross.onclick=()=>setAnalysisMarkerStyle("cross");el.sortButton.onclick=()=>{state.sortDesc=!state.sortDesc;el.sortButton.textContent=state.sortDesc?"按日期":"按旧到新";renderHistory()};el.exportJsonButton.onclick=exportJSON;el.exportCsvButton.onclick=()=>exportCSV();el.importButton.onclick=()=>el.importFile.click();el.importFile.onchange=()=>{const f=el.importFile.files[0];if(f)importJSON(f);el.importFile.value=""};el.clearAllButton.onclick=()=>{if(!confirm("清除全部本机数据？"))return;state.components=defaultComponents();state.gear=[defaultGear()];state.componentEditing={};state.gearEditing=null;state.sessions=[];state.draft=null;state.analysisId=null;state.analysisMarkerStyle="number";save();render();toast("已清除")};
+    window.addEventListener("resize",()=>{renderScore();renderHistogram();renderAnalysis()});
+    let drawing=false;el.targetCanvas.onpointerdown=e=>{const s=currentSession();if(!s||s.scoringMode!=="plot")return;if(currentEnd(s).length>=s.arrowsPerEnd){toast("本组已满，请点下一组");return}drawing=true;el.targetCanvas.setPointerCapture(e.pointerId);state.previewPoint=fromCanvas(e);drawTarget(el.targetCanvas,s,{mode:"current"})};el.targetCanvas.onpointermove=e=>{if(!drawing)return;state.previewPoint=fromCanvas(e);drawTarget(el.targetCanvas,currentSession(),{mode:"current"})};el.targetCanvas.onpointerup=e=>{if(!drawing)return;drawing=false;const p=fromCanvas(e);state.previewPoint=null;addPlotShot(p)};el.targetCanvas.onpointercancel=()=>{drawing=false;state.previewPoint=null;renderScore()};
+    load();render();setView("setupView");
+  </script>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

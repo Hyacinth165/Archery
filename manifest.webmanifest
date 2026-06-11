@@ -1,0 +1,20 @@
+{
+  "name": "射箭训练",
+  "short_name": "射箭",
+  "description": "本机保存的射箭训练记分、落点记录、器材管理和分析工具。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f2ed",
+  "theme_color": "#2f7b57",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
